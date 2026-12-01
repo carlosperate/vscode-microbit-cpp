@@ -1,5 +1,9 @@
 # Release Notes
 
+## v0.6.1 - 2026/12/01
+
+- Fix issue unpacking the manager with Windows.
+
 ## v0.6.0 - 2026/12/01
 
 - New "Debug C++ project" button: builds the project at `-O0`, flashes it and
