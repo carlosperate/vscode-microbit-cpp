@@ -2,7 +2,7 @@
   "name": "bbcmicrobit-cpp",
   "displayName": "BBC micro:bit C++",
   "description": "Build CODAL C++ programs for the BBC micro:bit, directly in VS Code without external compilers and toolchains needed.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "carlosperate",
   "license": "MIT",
   "icon": "assets/icon.png",
@@ -23,8 +23,7 @@
   },
   "dependencies": {
     "microbit-clang-wasm": "21.11.0-alpha.3",
-    "microbit-clang-wasm-codal": "0.305.0-alpha.7",
-    "package.json": "^2.0.1"
+    "microbit-clang-wasm-codal": "0.305.0-alpha.7"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
