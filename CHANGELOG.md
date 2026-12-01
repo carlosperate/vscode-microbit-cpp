@@ -1,6 +1,6 @@
 # Release Notes
 
-## v0.6.0 - Unreleased
+## v0.6.0 - 2026/12/01
 
 - New "Debug C++ project" button: builds the project at `-O0`, flashes it and
   stops at your breakpoints, with the BBC micro:bit Manager's debugger (0.4.0

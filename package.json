@@ -23,7 +23,8 @@
   },
   "dependencies": {
     "microbit-clang-wasm": "21.11.0-alpha.3",
-    "microbit-clang-wasm-codal": "0.305.0-alpha.6"
+    "microbit-clang-wasm-codal": "0.305.0-alpha.7",
+    "package.json": "^2.0.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
