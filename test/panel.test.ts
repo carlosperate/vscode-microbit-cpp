@@ -48,14 +48,14 @@ describe('the sidebar', () => {
 
 describe('the buttons', () => {
 	/** One link per line is what makes each button its own row across the panel. */
-	it('are one per row, in the order Build, Flash, serial terminal, debug build, then the way to every other action', () => {
+	it('are one per row, in the order Build, Flash, serial terminal, Debug, then the way to every other action', () => {
 		expect(welcome).toHaveLength(1);
 		expect(lines).toHaveLength(buttons.length);
 		expect(buttons.map((button) => button.command)).toEqual([
 			COMMANDS.build,
 			COMMANDS.flash,
 			'bbcmicrobit-manager.openTerminal',
-			COMMANDS.debugBuild,
+			COMMANDS.debug,
 			'bbcmicrobit-manager.showMenu',
 		]);
 	});
@@ -84,7 +84,7 @@ describe('the buttons', () => {
 			'Build micro:bit C++ project',
 			'Flash C++ project',
 			'Open serial terminal',
-			'Debug build',
+			'Debug C++ project',
 			'Show all actions',
 		]);
 	});

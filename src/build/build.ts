@@ -3,7 +3,7 @@
  * out, the compiler's own words in the output channel and its errors in the
  * Problems panel.
  */
-import type { Optimisation } from 'microbit-clang-wasm-codal';
+import type { Optimisation, SourcePrefixes } from 'microbit-clang-wasm-codal';
 import * as vscode from 'vscode';
 
 import { OUTPUTS, PRODUCT, SECTION, SETTINGS } from '../config';
@@ -35,7 +35,9 @@ export interface BuildRecord {
  * user's own cancel, except `superseded`: a newer build took the outputs over,
  * and it speaks for itself but not for whoever was waiting on this one.
  */
-export type BuildResult = { hex: string } | { hex: undefined; superseded: boolean };
+export type BuildResult =
+	| { hex: string; folder: vscode.WorkspaceFolder; prefixes: SourcePrefixes }
+	| { hex: undefined; superseded: boolean };
 
 export interface Builds {
 	/**
@@ -146,7 +148,7 @@ export function createBuild(compiler: Compiler, markers: vscode.DiagnosticCollec
 			const { outcome } = built;
 			last = record(succeeded(outcome), null);
 			announce(folder, outcome, started, quiet, { error: firstError(found), step: steps.find((step) => step.exitCode !== 0), level });
-			return outcome.hex !== null && succeeded(outcome) ? { hex: outcome.hex } : NO_HEX;
+			return outcome.hex !== null && succeeded(outcome) ? { hex: outcome.hex, folder, prefixes: outcome.prefixes } : NO_HEX;
 		} catch (error) {
 			const aborted = error instanceof BuildError && error.aborted;
 			const message = error instanceof Error ? error.message : String(error);

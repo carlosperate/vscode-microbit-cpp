@@ -5,6 +5,8 @@
  */
 import type { MicrobitManagerApi } from 'vscode-bbcmicrobit-manager-api';
 
+import { DEBUG_TYPE } from '../config';
+
 export type ManagerCheck =
 	| { readonly kind: 'accepted'; readonly api: MicrobitManagerApi }
 	| { readonly kind: 'missing' }
@@ -28,3 +30,9 @@ const compare = (a: number[], b: number[]): number => a.map((part, at) => part -
 
 /** The part of a version whose change breaks callers: the major, or below 1.0.0 the minor too. */
 const breaking = (version: number[]): string => version.slice(0, version[0] === 0 ? 2 : 1).join('.');
+
+/** Whether the manager's manifest contributes its debug type: the API's version says nothing about it. */
+export function hasDebugger(manifest: unknown): boolean {
+	const debuggers = (manifest as { contributes?: { debuggers?: unknown } } | undefined)?.contributes?.debuggers;
+	return Array.isArray(debuggers) && debuggers.some((entry) => (entry as { type?: unknown } | null)?.type === DEBUG_TYPE);
+}

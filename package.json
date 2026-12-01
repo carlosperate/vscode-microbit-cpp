@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
-    "@types/vscode": "1.91.0",
+    "@types/vscode": "1.103.0",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/test-web": "^0.0.81",
     "esbuild": "^0.28.1",
@@ -36,7 +36,7 @@
     "vscode-bbcmicrobit-manager-api": "0.3.1"
   },
   "engines": {
-    "vscode": "^1.91.0"
+    "vscode": "^1.103.0"
   },
   "browser": "./dist/browser.js",
   "main": "./dist/node.js",
@@ -44,7 +44,8 @@
     "ui"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onFileSystem:codal"
   ],
   "extensionDependencies": [
     "carlosperate.bbcmicrobit-manager"
@@ -82,6 +83,11 @@
       {
         "command": "bbcmicrobit-cpp.flash",
         "title": "Flash C++ Project",
+        "category": "BBC micro:bit C++"
+      },
+      {
+        "command": "bbcmicrobit-cpp.debug",
+        "title": "Debug C++ Project",
         "category": "BBC micro:bit C++"
       },
       {
@@ -136,7 +142,7 @@
     "viewsWelcome": [
       {
         "view": "bbcmicrobit-cpp.panel",
-        "contents": "[$(tools) Build micro:bit C++ project](command:bbcmicrobit-cpp.build)\n[$(zap) Flash C++ project](command:bbcmicrobit-cpp.flash)\n[$(terminal) Open serial terminal](command:bbcmicrobit-manager.openTerminal)\n[$(bug) Debug build](command:bbcmicrobit-cpp.debugBuild)\n​[Show all actions](command:bbcmicrobit-manager.showMenu)"
+        "contents": "[$(tools) Build micro:bit C++ project](command:bbcmicrobit-cpp.build)\n[$(zap) Flash C++ project](command:bbcmicrobit-cpp.flash)\n[$(terminal) Open serial terminal](command:bbcmicrobit-manager.openTerminal)\n[$(bug) Debug C++ project](command:bbcmicrobit-cpp.debug)\n​[Show all actions](command:bbcmicrobit-manager.showMenu)"
       }
     ],
     "configuration": {

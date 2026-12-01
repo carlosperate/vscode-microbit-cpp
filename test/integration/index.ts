@@ -18,8 +18,10 @@ import type { BuildResult } from '../../src/build/build';
 import { saveDebugLevel } from '../../src/build/debug';
 import { flash } from '../../src/build/flash';
 import {
+	CODAL_SCHEME,
 	COMMANDS,
 	CONTAINER_ID,
+	DEBUG_TYPE,
 	EXTENSION_ID,
 	MANAGER_API_VERSION,
 	MANAGER_EXTENSION,
@@ -70,6 +72,7 @@ export async function run(): Promise<void> {
 	await checkTheManagerIsLinked(api);
 	await checkABuildWritesTheHex(root, api);
 	await checkADebugBuildFollowsItsLevel(root, api);
+	await checkDebugStartsTheManagersDebugger(api);
 	await checkAnErrorIsReportedByFileAndLine(root, api);
 	await checkUnsavedEditsAreBuilt(root, api);
 	await checkTheNewestBuildWins(root, api);
@@ -254,6 +257,52 @@ async function checkADebugBuildFollowsItsLevel(root: vscode.Uri, api: ExtensionA
 		);
 	} finally {
 		await setLevel(undefined);
+	}
+}
+
+/**
+ * Debug builds at the folder's level and asks the manager's debugger for the result. A provider
+ * here records what it asks and stops the launch, which would otherwise end at a board.
+ */
+async function checkDebugStartsTheManagersDebugger(api: ExtensionApi): Promise<void> {
+	let asked: vscode.DebugConfiguration | undefined;
+	const recorder = vscode.debug.registerDebugConfigurationProvider(DEBUG_TYPE, {
+		resolveDebugConfiguration: (_folder, configuration) => {
+			asked = configuration;
+			return undefined;
+		},
+	});
+	try {
+		await vscode.commands.executeCommand(COMMANDS.debug);
+	} finally {
+		recorder.dispose();
+	}
+	const built = api.builds.last();
+	record(
+		'Debug builds at the debug level and starts the manager\'s debugger on its ELF and hex',
+		built?.ok === true &&
+			built.optimisation === '-O0' &&
+			asked?.type === DEBUG_TYPE &&
+			asked.request === 'launch' &&
+			String(asked.program).endsWith(`/${OUTPUTS.elf}`) &&
+			String(asked.hex).endsWith(`/${OUTPUTS.hex}`),
+		`built ok=${String(built?.ok)} at ${String(built?.optimisation)}; asked ${JSON.stringify(asked)}`
+	);
+	const sourceMap = (asked?.sourceMap ?? {}) as Record<string, string>;
+	record(
+		'its source map sends the project\'s files to the folder and CODAL\'s to codal:',
+		Object.keys(sourceMap).join() === '/project/source/,/codal/libraries/' &&
+			sourceMap['/project/source/'].endsWith('/') &&
+			sourceMap['/codal/libraries/'] === `${CODAL_SCHEME}:/codal/libraries/`,
+		JSON.stringify(sourceMap)
+	);
+
+	const opens = 'a codal: file opens with CODAL\'s source, as C++';
+	try {
+		const document = await vscode.workspace.openTextDocument(vscode.Uri.parse(`${CODAL_SCHEME}:/codal/libraries/codal-microbit-v2/model/MicroBit.cpp`));
+		record(opens, document.getText().includes('MicroBit::init') && document.languageId === 'cpp', `${document.lineCount} lines, ${document.languageId}`);
+	} catch (error) {
+		record(opens, false, String(error));
 	}
 }
 
@@ -486,6 +535,7 @@ async function checkAV1IsRefusedRatherThanFlashed(api: ExtensionApi): Promise<vo
 /** A manager whose board calls are the stub's and whose everything else is unused. */
 const linkTo = (half: Partial<MicrobitManagerApi>) => ({
 	api: () => half as MicrobitManagerApi,
+	canDebug: () => true,
 	status: { registered: true, problem: undefined },
 });
 

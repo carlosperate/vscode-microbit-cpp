@@ -8,7 +8,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { BuildError, Compiler, type CompilerOptions, type CompilerWorker } from '../src/build/compiler';
 import type { BuildOutcome, FromWorker, ToWorker } from '../src/build/protocol';
 
-const OUTCOME: BuildOutcome = { ok: true, hex: ':00000001FF\n', elf: new Uint8Array([0x7f, 0x45, 0x4c, 0x46]), map: '' };
+const OUTCOME: BuildOutcome = {
+	ok: true,
+	hex: ':00000001FF\n',
+	elf: new Uint8Array([0x7f, 0x45, 0x4c, 0x46]),
+	map: '',
+	prefixes: { project: '/project/source/', codal: '/codal/libraries/' },
+};
 
 /** A worker whose replies the test writes; `sent` is what the host posted to it. */
 function fakeWorker() {
@@ -179,6 +185,16 @@ describe('Compiler', () => {
 
 		expect(await completion).toEqual([{ kind: 'keyword', name: 'int' }]);
 		expect((await build).ok).toBe(true);
+	});
+
+	it('asks the worker for one of CODAL\'s sources by its debug name', async () => {
+		const { compiler, sent, reply } = harness();
+		const source = compiler.codalSource('/codal/libraries/codal-core/inc/core/CodalFiber.h');
+
+		expect(sent).toEqual([{ type: 'source', id: 1, path: '/codal/libraries/codal-core/inc/core/CodalFiber.h' }]);
+		reply({ type: 'source', id: 1, bytes: new Uint8Array([0x2f, 0x2f]) });
+
+		expect(await source).toEqual(new Uint8Array([0x2f, 0x2f]));
 	});
 
 	it('dispose terminates the worker and fails what was pending', async () => {

@@ -61,6 +61,11 @@ export class Compiler {
 		return this.#request((id) => ({ type: 'complete', id, files, at }), signal);
 	}
 
+	/** One of CODAL's sources, by the name the debug information gives it. */
+	codalSource(path: string): Promise<Uint8Array> {
+		return this.#request((id) => ({ type: 'source', id, path }));
+	}
+
 	#request<Answer>(message: (id: number) => ToWorker, signal?: AbortSignal, onStep?: (step: StepReport) => void): Promise<Answer> {
 		if (signal?.aborted) return Promise.reject(new BuildError('cancelled', true));
 		const id = this.#next++;
@@ -117,6 +122,9 @@ export class Compiler {
 				return;
 			case 'completed':
 				this.#settle(message.id)?.resolve(message.completions as never);
+				return;
+			case 'source':
+				this.#settle(message.id)?.resolve(message.bytes as never);
 				return;
 			case 'failed':
 				this.#settle(message.id)?.reject(new BuildError(message.message, message.aborted));

@@ -8,7 +8,7 @@ import * as vscode from 'vscode';
 
 import { EXTENSION_ID, MANAGER_API_VERSION, MANAGER_EXTENSION, PRODUCT } from '../config';
 import { log } from '../log';
-import { checkManager, type ManagerCheck } from './api';
+import { checkManager, hasDebugger, type ManagerCheck } from './api';
 
 export interface ManagerStatus {
 	/** Whether the status bar menu lists this extension's commands. */
@@ -20,6 +20,8 @@ export interface ManagerStatus {
 export interface ManagerLink {
 	/** The API once its version is accepted. Undefined has already been explained. */
 	api(): MicrobitManagerApi | undefined;
+	/** Explained to the user when false. */
+	canDebug(): boolean;
 	readonly status: ManagerStatus;
 }
 
@@ -42,14 +44,21 @@ export function linkManager(context: vscode.ExtensionContext, group: MenuGroup):
 		status.problem = describe(check).problem;
 		log(status.problem);
 		// The manager refuses nobody, so nothing else will say so.
-		explain(check);
+		explain(describe(check));
 	}
 
 	return {
 		api: () => {
 			if (check.kind === 'accepted') return check.api;
-			explain(check);
+			explain(describe(check));
 			return undefined;
+		},
+		canDebug: () => {
+			if (hasDebugger(vscode.extensions.getExtension(MANAGER_EXTENSION)?.packageJSON)) return true;
+			const problem = 'debugging needs a newer BBC micro:bit Manager, 0.4.0 or later, which has the debugger.';
+			log(problem);
+			explain({ problem, update: MANAGER_EXTENSION });
+			return false;
 		},
 		status,
 	};
@@ -82,8 +91,7 @@ function describe(check: Refusal): { problem: string; update: string } {
 	}
 }
 
-function explain(check: Refusal): void {
-	const { problem, update } = describe(check);
+function explain({ problem, update }: { problem: string; update: string }): void {
 	void vscode.window
 		.showErrorMessage(`${PRODUCT}: ${problem}`, SHOW_EXTENSION)
 		.then((picked) => (picked ? vscode.commands.executeCommand('extension.open', update) : undefined))

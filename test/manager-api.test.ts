@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import types from 'vscode-bbcmicrobit-manager-api/package.json';
-import { MANAGER_API_VERSION } from '../src/config';
-import { checkManager } from '../src/manager/api';
+import { DEBUG_TYPE, MANAGER_API_VERSION } from '../src/config';
+import { checkManager, hasDebugger } from '../src/manager/api';
 
 const served = (version: unknown) => ({ version, registerMenuGroup: () => ({ dispose() {} }) });
 const kind = (candidate: unknown, wanted = '0.3.0') => checkManager(candidate, wanted).kind;
@@ -42,6 +42,20 @@ describe('checking the manager API version', () => {
 		expect(kind({})).toBe('missing');
 		expect(kind(served(3))).toBe('missing');
 		expect(kind(served('0.3'))).toBe('missing');
+	});
+});
+
+describe('checking the manager has its debugger', () => {
+	it('finds the debug type among the manifest\'s debuggers', () => {
+		expect(hasDebugger({ contributes: { debuggers: [{ type: 'other' }, { type: DEBUG_TYPE }] } })).toBe(true);
+	});
+
+	it('says no for a manifest without it, or with nothing readable', () => {
+		expect(hasDebugger({ contributes: { debuggers: [{ type: 'other' }] } })).toBe(false);
+		expect(hasDebugger({ contributes: {} })).toBe(false);
+		expect(hasDebugger({ contributes: { debuggers: {} } })).toBe(false);
+		expect(hasDebugger({ contributes: { debuggers: [null] } })).toBe(false);
+		expect(hasDebugger(undefined)).toBe(false);
 	});
 });
 

@@ -2,12 +2,17 @@
 
 ## v0.6.0 - Unreleased
 
+- New "Debug C++ project" button: builds the project at `-O0`, flashes it and
+  stops at your breakpoints, with the BBC micro:bit Manager's debugger (0.4.0
+  or later). Stepping into CODAL shows its source, read-only.
 - Every build creates `MICROBIT.elf` beside `MICROBIT.hex`, for debuggers.
-- New "Debug build" button, compiling the project at `-O0`.
+- New "Debug Build C++ Project" command, building at `-O0` without debugging.
 - New "Set Debug Build Optimisation..." command to choose that level.
+- Needs VS Code 1.103 or later, the first desktop version that can run the
+  debugger.
 - Ignore private underscore members when deciding regenerate list.
-- Faster completions by updating `microbit-clang-wasm-codal` to version
-  0.305.0-alpha.6
+- Faster completions, and CODAL's sources while debugging, by updating
+  `microbit-clang-wasm-codal` to version 0.305.0-alpha.7
 
 ## v0.5.0 - 2026/10/09
 

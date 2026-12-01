@@ -10,6 +10,7 @@ import { Compiler, type CompilerWorker } from './build/compiler';
 import { setDebugLevel } from './build/debug';
 import { flash } from './build/flash';
 import { COMMANDS, SECTION, type CommandId } from './config';
+import { debug, registerCodalSources } from './debug/start';
 import { createLog, log, logGap } from './log';
 import { linkManager, type ManagerStatus } from './manager/link';
 import { menuGroup } from './manager/menu';
@@ -48,6 +49,7 @@ export function activateHost(context: vscode.ExtensionContext, host: Host): Exte
 	context.subscriptions.push(markers);
 	const builds = createBuild(compiler, markers);
 	registerCompletions(context, compiler);
+	registerCodalSources(context, compiler);
 	createPanel(context);
 	const manager = linkManager(context, menuGroup(context));
 
@@ -56,6 +58,7 @@ export function activateHost(context: vscode.ExtensionContext, host: Host): Exte
 			await builds.build();
 		},
 		[COMMANDS.flash]: flash(manager, builds),
+		[COMMANDS.debug]: debug(manager, builds),
 		[COMMANDS.debugBuild]: async () => {
 			await builds.build({ debug: true });
 		},

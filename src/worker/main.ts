@@ -33,7 +33,7 @@ export function serve(port: Port): (reason: string) => void {
 	const codal = createCodal({ loadAsset: request });
 	const running = new Map<number, AbortController>();
 
-	/** A build or a completion, which answers with its own message or with `failed`. */
+	/** A request, which answers with its own message or with `failed`. */
 	async function answer(id: number, work: (signal: AbortSignal) => Promise<{ reply: FromWorker; transfer?: ArrayBuffer[] }>): Promise<void> {
 		const controller = new AbortController();
 		running.set(id, controller);
@@ -52,8 +52,9 @@ export function serve(port: Port): (reason: string) => void {
 		answer(id, async (signal) => {
 			const onStep = (step: Step) => port.post({ type: 'step', id, step: strip(step) });
 			const { ok, hex, elf, map } = await codal.compile(files, { signal, optimisation, onStep });
+			const prefixes = await codal.sourcePrefixes();
 			// The CODAL package's own copy, about 2 MB, so it moves rather than copies.
-			return { reply: { type: 'done', id, outcome: { ok, hex, elf, map } }, transfer: elf ? [elf.buffer as ArrayBuffer] : [] };
+			return { reply: { type: 'done', id, outcome: { ok, hex, elf, map, prefixes } }, transfer: elf ? [elf.buffer as ArrayBuffer] : [] };
 		});
 
 	const complete = (id: number, files: Files, at: Position) =>
@@ -79,6 +80,12 @@ export function serve(port: Port): (reason: string) => void {
 				return;
 			case 'complete':
 				void complete(message.id, message.files, message.at);
+				return;
+			case 'source':
+				void answer(message.id, async () => {
+					const bytes = await codal.source(message.path);
+					return { reply: { type: 'source', id: message.id, bytes }, transfer: [bytes.buffer as ArrayBuffer] };
+				});
 		}
 	});
 

@@ -48,13 +48,17 @@ name.
 The first list after opening VS Code waits for the compiler to load,
 a second or so; after that each takes a few tenths of a second.
 
-## Debug builds
+## Debugging
 
-Every build writes `MICROBIT.elf` beside the hex, a file with the debug
-information for the built-in debugger.
+Set a breakpoint in your code, then press **Debug C++ project**. It builds the
+project without optimisation (`-O0`), flashes it to the connected micro:bit V2
+and stops at your breakpoints, with stepping, the call stack and variables in
+VS Code's Run and Debug view.
+Stepping into CODAL opens its source, read-only.
+Up to six breakpoints can be set at once, the micro:bit's own limit.
 
-Debug build compiles the project without optimisation (`-O0`),
-so that the debugger can better step through the code and show variable states.
+`BBC micro:bit C++: Debug Build C++ Project` command makes the debug
+build without starting the debugger.
 
 `BBC micro:bit C++: Set Debug Build Optimisation...` chooses another level for
 the folder, from `-O0` to `-Oz`, and saves it in the folder's settings as
