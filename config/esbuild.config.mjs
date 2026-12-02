@@ -1,7 +1,7 @@
 import esbuild from 'esbuild';
 import { flatten, unpackTar } from 'microbit-clang-wasm-codal';
 import { realpathSync } from 'node:fs';
-import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -168,4 +168,6 @@ export async function build(outDir = root) {
 // matches how node resolves the ESM main, or a symlink silently builds nothing.
 if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
 	await build();
+	// Every harness opens test/workspace after `npm run build`, so it starts as a new project.
+	await cp(path.join(root, 'template'), path.join(root, 'test', 'workspace'), { recursive: true });
 }

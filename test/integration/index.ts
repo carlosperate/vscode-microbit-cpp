@@ -174,8 +174,8 @@ function checkTheButtonsRunRealCommands(manager: MicrobitManagerApi): void {
 
 /**
  * An interrupted earlier run can leave a second `main()` in `new-project/`, which fails the link on
- * duplicate symbols, or a broken `main.cpp`, which is tracked and so would fail the unit suite and
- * dirty the working tree. Restoring rather than only deleting is what makes the bench self-healing.
+ * duplicate symbols, or a broken `main.cpp`, which would fail every build after it. Restoring rather
+ * than only deleting is what makes the bench self-healing.
  */
 async function resetBench(root: vscode.Uri): Promise<void> {
 	await Promise.all(

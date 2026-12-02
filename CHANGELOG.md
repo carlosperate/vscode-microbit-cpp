@@ -1,5 +1,10 @@
 # Release Notes
 
+## v0.6.2 - Unreleased
+
+- Starter project updated to also count button A presses, to some something
+  more than the standard hello world, more places to put a breakpoint.
+
 ## v0.6.1 - 2026/12/01
 
 - Fix issue unpacking the manager with Windows.

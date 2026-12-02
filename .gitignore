@@ -6,10 +6,5 @@ dist/
 *.vsix
 .env
 test/integration/dist/
-test/workspace/*.hex
-test/workspace/*.map
-test/workspace/*.elf
-test/workspace/.vscode/
-# Left behind only if an integration run dies midway.
-test/workspace/bad.cpp
-test/workspace/new-project/
+# The harnesses' folder: `npm run build` copies template/ into it, and the runs fill the rest.
+test/workspace/
