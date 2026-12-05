@@ -1,6 +1,6 @@
 # Release Notes
 
-## v0.6.2 - Unreleased
+## v0.6.2 - 2026/12/05
 
 - Starter project updated to also count button A presses, to some something
   more than the standard hello world, more places to put a breakpoint.
