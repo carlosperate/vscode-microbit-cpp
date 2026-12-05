@@ -11,6 +11,9 @@ export const SOURCE_GLOB = '**/*.{cpp,cc,cxx,c,s,S,asm,h,hpp,hh,hxx,inc}';
 /** What the recipe compiles; the rest only has to be present. */
 export const SOURCE = /\.(cpp|cc|cxx)$/i;
 
+/** A folder with none is not a program to build. */
+export const hasSource = (files: readonly { path: string }[]): boolean => files.some((file) => SOURCE.test(file.path));
+
 /** What a source can include. */
 export const HEADER = /\.(h|hh|hpp|hxx|inc)$/i;
 

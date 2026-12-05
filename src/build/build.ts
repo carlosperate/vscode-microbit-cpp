@@ -10,7 +10,7 @@ import { OUTPUTS, PRODUCT, SECTION, SETTINGS } from '../config';
 import { isAbsent } from '../fs';
 import { log, logGap, logRaw, showLog } from '../log';
 import { FILES } from '../project/template';
-import { MAX_FILES, SOURCE, SOURCE_GLOB, UNSUPPORTED, excludeGlob, isInside, relativeTo } from './collect';
+import { MAX_FILES, SOURCE_GLOB, UNSUPPORTED, excludeGlob, hasSource, isInside, relativeTo } from './collect';
 import { BuildError, type Compiler } from './compiler';
 import { debugLevel } from './debug';
 import { pickFolder } from './folder';
@@ -36,16 +36,16 @@ export interface BuildRecord {
  * and it speaks for itself but not for whoever was waiting on this one.
  */
 export type BuildResult =
-	| { hex: string; folder: vscode.WorkspaceFolder; prefixes: SourcePrefixes }
+	| { hex: string; prefixes: SourcePrefixes }
 	| { hex: undefined; superseded: boolean };
 
 export interface Builds {
 	/**
 	 * `quiet` is for a caller that reports success itself; a failure is still
 	 * announced, since only this side knows what went wrong. `debug` compiles the
-	 * user's files at the folder's debug level.
+	 * user's files at the folder's debug level. `folder`, when given, is not picked.
 	 */
-	build(options?: { quiet?: boolean; debug?: boolean }): Promise<BuildResult>;
+	build(options?: { quiet?: boolean; debug?: boolean; folder?: vscode.WorkspaceFolder }): Promise<BuildResult>;
 	last(): BuildRecord | undefined;
 }
 
@@ -115,8 +115,8 @@ export function createBuild(compiler: Compiler, markers: vscode.DiagnosticCollec
 		return { outcome, files };
 	}
 
-	async function build({ quiet = false, debug = false }: { quiet?: boolean; debug?: boolean } = {}): Promise<BuildResult> {
-		const folder = await pickFolder(debug ? 'run Debug build' : 'run Build');
+	async function build({ quiet = false, debug = false, folder: given }: Parameters<Builds['build']>[0] = {}): Promise<BuildResult> {
+		const folder = given ?? (await pickFolder(debug ? 'run Debug build' : 'run Build'));
 		if (!folder) return NO_HEX;
 
 		const run = runs.start(folder.uri.toString());
@@ -148,7 +148,7 @@ export function createBuild(compiler: Compiler, markers: vscode.DiagnosticCollec
 			const { outcome } = built;
 			last = record(succeeded(outcome), null);
 			announce(folder, outcome, started, quiet, { error: firstError(found), step: steps.find((step) => step.exitCode !== 0), level });
-			return outcome.hex !== null && succeeded(outcome) ? { hex: outcome.hex, folder, prefixes: outcome.prefixes } : NO_HEX;
+			return outcome.hex !== null && succeeded(outcome) ? { hex: outcome.hex, prefixes: outcome.prefixes } : NO_HEX;
 		} catch (error) {
 			const aborted = error instanceof BuildError && error.aborted;
 			const message = error instanceof Error ? error.message : String(error);
@@ -326,7 +326,7 @@ async function collect(folder: vscode.WorkspaceFolder): Promise<Files | null> {
 		);
 		return null;
 	}
-	if (!uris.some((uri) => SOURCE.test(uri.path))) {
+	if (!hasSource(uris)) {
 		void vscode.window.showErrorMessage(
 			`${PRODUCT}: no C++ source (.cpp) in ${folder.name}. Run "Create C++ Project" to start one.`
 		);

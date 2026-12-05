@@ -50,11 +50,12 @@ a second or so; after that each takes a few tenths of a second.
 
 ## Debugging
 
-Set a breakpoint in your code, then press **Debug C++ project**. It builds the
-project without optimisation (`-O0`), flashes it to the connected micro:bit V2
-and stops at your breakpoints, with stepping, the call stack and variables in
-VS Code's Run and Debug view.
-Stepping into CODAL opens its source, read-only.
+Set a breakpoint in your code, then press **Debug C++ project**, or F5.
+It builds the project without optimisation (`-O0`), flashes it a micro:bit V2
+and stops at your breakpoints.
+
+Stepping into internal CODAL code opens its source, read-only.
+
 Up to six breakpoints can be set at once, the micro:bit's own limit.
 
 `BBC micro:bit C++: Debug Build C++ Project` command makes the debug

@@ -4,6 +4,10 @@
 
 - Starter project updated to also count button A presses, to some something
   more than the standard hello world, more places to put a breakpoint.
+- F5, the Run and Debug button and a `launch.json` configuration build the
+  project before debugging it, like the "Debug C++ project" button. 
+- A `launch.json` configuration without `"hex"` still debugs the program on
+  the micro:bit as it is, and a folder with no `.cpp` files is never built.
 
 ## v0.6.1 - 2026/12/01
 

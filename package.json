@@ -45,7 +45,8 @@
   ],
   "activationEvents": [
     "onStartupFinished",
-    "onFileSystem:codal"
+    "onFileSystem:codal",
+    "onDebugResolve:bbcmicrobit-manager"
   ],
   "extensionDependencies": [
     "carlosperate.bbcmicrobit-manager"

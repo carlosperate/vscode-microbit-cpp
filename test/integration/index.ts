@@ -29,6 +29,7 @@ import {
 	PRODUCT,
 	VIEW_ID,
 } from '../../src/config';
+import { launchConfiguration } from '../../src/debug/configuration';
 import { checkManager } from '../../src/manager/api';
 import { CODAL_JSON, FILES, TEMPLATE } from '../../src/project/template';
 import manifest from '../../package.json';
@@ -73,6 +74,7 @@ export async function run(): Promise<void> {
 	await checkABuildWritesTheHex(root, api);
 	await checkADebugBuildFollowsItsLevel(root, api);
 	await checkDebugStartsTheManagersDebugger(api);
+	await checkF5BuildsAsDebugDoes(root, api);
 	await checkAnErrorIsReportedByFileAndLine(root, api);
 	await checkUnsavedEditsAreBuilt(root, api);
 	await checkTheNewestBuildWins(root, api);
@@ -261,40 +263,48 @@ async function checkADebugBuildFollowsItsLevel(root: vscode.Uri, api: ExtensionA
 }
 
 /**
- * Debug builds at the folder's level and asks the manager's debugger for the result. A provider
- * here records what it asks and stops the launch, which would otherwise end at a board.
+ * What reaches the manager's launch, which this stops, as it would otherwise end at a board. A `*`
+ * provider runs after every one for the type, so it sees what the build added.
  */
-async function checkDebugStartsTheManagersDebugger(api: ExtensionApi): Promise<void> {
+async function launched(start: () => Thenable<unknown>): Promise<vscode.DebugConfiguration | undefined> {
 	let asked: vscode.DebugConfiguration | undefined;
-	const recorder = vscode.debug.registerDebugConfigurationProvider(DEBUG_TYPE, {
-		resolveDebugConfiguration: (_folder, configuration) => {
+	const recorder = vscode.debug.registerDebugConfigurationProvider('*', {
+		resolveDebugConfigurationWithSubstitutedVariables: (_folder, configuration) => {
 			asked = configuration;
 			return undefined;
 		},
 	});
 	try {
-		await vscode.commands.executeCommand(COMMANDS.debug);
+		await start();
 	} finally {
 		recorder.dispose();
 	}
+	return asked;
+}
+
+/** The folder's ELF and built hex as whole URIs, with the project's sources and CODAL's mapped. */
+function asksForTheBuild(asked: vscode.DebugConfiguration | undefined): boolean {
+	const sourceMap = (asked?.sourceMap ?? {}) as Record<string, string>;
+	return (
+		asked?.type === DEBUG_TYPE &&
+		asked.request === 'launch' &&
+		String(asked.program).endsWith(`/${OUTPUTS.elf}`) &&
+		String(asked.hex).endsWith(`/${OUTPUTS.hex}`) &&
+		!JSON.stringify(asked).includes('${') &&
+		Object.keys(sourceMap).join() === '/project/source/,/codal/libraries/' &&
+		sourceMap['/project/source/'].endsWith('/') &&
+		sourceMap['/codal/libraries/'] === `${CODAL_SCHEME}:/codal/libraries/`
+	);
+}
+
+/** Debug builds at the folder's level and asks the manager's debugger for the result. */
+async function checkDebugStartsTheManagersDebugger(api: ExtensionApi): Promise<void> {
+	const asked = await launched(() => vscode.commands.executeCommand(COMMANDS.debug));
 	const built = api.builds.last();
 	record(
-		'Debug builds at the debug level and starts the manager\'s debugger on its ELF and hex',
-		built?.ok === true &&
-			built.optimisation === '-O0' &&
-			asked?.type === DEBUG_TYPE &&
-			asked.request === 'launch' &&
-			String(asked.program).endsWith(`/${OUTPUTS.elf}`) &&
-			String(asked.hex).endsWith(`/${OUTPUTS.hex}`),
+		'Debug builds at the debug level and starts the manager\'s debugger on its ELF and hex, CODAL\'s sources under codal:',
+		built?.ok === true && built.optimisation === '-O0' && asksForTheBuild(asked),
 		`built ok=${String(built?.ok)} at ${String(built?.optimisation)}; asked ${JSON.stringify(asked)}`
-	);
-	const sourceMap = (asked?.sourceMap ?? {}) as Record<string, string>;
-	record(
-		'its source map sends the project\'s files to the folder and CODAL\'s to codal:',
-		Object.keys(sourceMap).join() === '/project/source/,/codal/libraries/' &&
-			sourceMap['/project/source/'].endsWith('/') &&
-			sourceMap['/codal/libraries/'] === `${CODAL_SCHEME}:/codal/libraries/`,
-		JSON.stringify(sourceMap)
 	);
 
 	const opens = 'a codal: file opens with CODAL\'s source, as C++';
@@ -303,6 +313,70 @@ async function checkDebugStartsTheManagersDebugger(api: ExtensionApi): Promise<v
 		record(opens, document.getText().includes('MicroBit::init') && document.languageId === 'cpp', `${document.lineCount} lines, ${document.languageId}`);
 	} catch (error) {
 		record(opens, false, String(error));
+	}
+}
+
+/**
+ * F5 with no launch.json, as on a project never built: VS Code picks the manager's debugger for the
+ * open C++ file, the manager fills its default without a hex, and the build here supplies one.
+ */
+async function checkF5BuildsAsDebugDoes(root: vscode.Uri, api: ExtensionApi): Promise<void> {
+	const folder = vscode.workspace.getWorkspaceFolder(root)!;
+	const outputs = Object.values(OUTPUTS).map((name) => vscode.Uri.joinPath(root, name));
+	await Promise.all(outputs.map(remove));
+	await vscode.window.showTextDocument(vscode.Uri.joinPath(root, FILES.main));
+	const start = (config: object | string) => () => vscode.debug.startDebugging(folder, config as vscode.DebugConfiguration);
+
+	let before = api.builds.last();
+	const asked = await launched(start({}));
+	const built = api.builds.last();
+	record(
+		'F5 with no launch.json makes a debug build and flashes it, as Debug does',
+		built !== before && built?.ok === true && built.optimisation === '-O0' && asksForTheBuild(asked),
+		`built ${built === before ? 'nothing' : `ok=${String(built?.ok)} at ${String(built?.optimisation)}`}; asked ${JSON.stringify(asked)}`
+	);
+
+	// With its source moved aside, the folder holds an ELF and hex as if built elsewhere.
+	before = api.builds.last();
+	const main = vscode.Uri.joinPath(root, FILES.main);
+	const aside = vscode.Uri.joinPath(root, `${FILES.main}.aside`);
+	await vscode.workspace.fs.rename(main, aside);
+	try {
+		const prebuilt = await launched(start({ ...launchConfiguration(), name: 'prebuilt' }));
+		const kept = (await Promise.all(outputs.map(exists))).every(Boolean);
+		record(
+			'a session in a folder with no C++ sources flashes its ELF and hex as they are, and keeps them',
+			api.builds.last() === before && kept && String(prebuilt?.hex).endsWith(`/${OUTPUTS.hex}`) && prebuilt?.sourceMap === undefined,
+			`${api.builds.last() === before ? 'no build' : 'built'}, outputs ${kept ? 'kept' : 'gone'}; asked ${JSON.stringify(prebuilt)}`
+		);
+	} finally {
+		await vscode.workspace.fs.rename(aside, main, { overwrite: true });
+	}
+
+	// Never built, so only the build could give the board a program, which this configuration says not to.
+	await Promise.all(outputs.map(remove));
+	before = api.builds.last();
+	const elf = { type: DEBUG_TYPE, request: 'launch', name: 'by hand', program: `\${workspaceFolder}/${OUTPUTS.elf}` };
+	const launch = vscode.workspace.getConfiguration('launch', root);
+	await launch.update('configurations', [elf], vscode.ConfigurationTarget.WorkspaceFolder);
+	try {
+		const asIs = await launched(start(elf.name));
+		const other = await launched(start({ ...elf, program: '${workspaceFolder}/other.elf', hex: `\${workspaceFolder}/${OUTPUTS.hex}` }));
+		record(
+			'a launch.json configuration with no hex debugs the board as it is, unbuilt; another ELF starts with no build',
+			api.builds.last() === before && asIs?.name === elf.name && asIs.hex === undefined && String(other?.program).endsWith('/other.elf'),
+			`${api.builds.last() === before ? 'no build' : 'built'}; asked ${JSON.stringify(asIs)} and ${JSON.stringify(other)}`
+		);
+	} finally {
+		await launch.update('configurations', undefined, vscode.ConfigurationTarget.WorkspaceFolder);
+	}
+
+	await write(root, 'bad.cpp', 'int main() { nope; }\n');
+	try {
+		const failed = await launched(start({}));
+		record('a failed build starts no session', api.builds.last()?.ok === false && failed === undefined, `asked ${JSON.stringify(failed)}`);
+	} finally {
+		await remove(vscode.Uri.joinPath(root, 'bad.cpp'));
 	}
 }
 
