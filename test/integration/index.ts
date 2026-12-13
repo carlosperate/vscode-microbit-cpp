@@ -559,10 +559,10 @@ const summariseResult = (result: BuildResult) =>
  * drive search on desktop, neither of which a headless run can answer.
  */
 async function checkAFlashHandsTheManagerWhatItBuilt(api: ExtensionApi): Promise<void> {
-	const name = 'Flash builds the project and hands the manager the hex with the board as expect';
+	const name = 'Flash builds the project and hands the manager the hex with the board as expect, named MICROBIT.hex';
 	const board: BoardInfo = { version: 'V2', serialNumber: 'integration-test' };
 	let connects = 0;
-	let received: { hex: HexSource; expect: BoardInfo | undefined } | undefined;
+	let received: { hex: HexSource; expect: BoardInfo | undefined; name: string | undefined } | undefined;
 
 	const manager = linkTo({
 		connect: () => {
@@ -570,7 +570,7 @@ async function checkAFlashHandsTheManagerWhatItBuilt(api: ExtensionApi): Promise
 			return Promise.resolve(board);
 		},
 		flashHex: (hex, options) => {
-			received = { hex, expect: options?.expect };
+			received = { hex, expect: options?.expect, name: options?.name };
 			return Promise.resolve(true);
 		},
 	});
@@ -585,9 +585,10 @@ async function checkAFlashHandsTheManagerWhatItBuilt(api: ExtensionApi): Promise
 	const hex = typeof received?.hex === 'string' ? received.hex : undefined;
 	record(
 		name,
-		connects === 1 && hex !== undefined && hex.startsWith(':') && received?.expect === board,
+		connects === 1 && hex !== undefined && hex.startsWith(':') && received?.expect === board && received.name === 'MICROBIT.hex',
 		`connect() called ${connects} time(s), flashHex got ${hex ? `${hex.length} characters` : 'nothing'}, ` +
-			`expect ${received?.expect === board ? 'is the board connect() answered' : JSON.stringify(received?.expect)}`
+			`expect ${received?.expect === board ? 'is the board connect() answered' : JSON.stringify(received?.expect)}, ` +
+			`name ${JSON.stringify(received?.name)}`
 	);
 }
 

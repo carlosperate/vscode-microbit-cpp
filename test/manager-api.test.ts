@@ -59,10 +59,7 @@ describe('checking the manager has its debugger', () => {
 	});
 });
 
-/**
- * The version this extension compares against is a version of the types
- * package, and the two are bumped by hand in different files.
- */
-it('compares against the API version of the types it was built against', () => {
-	expect(MANAGER_API_VERSION).toBe(types.version);
+/** The lowest API accepted rises only for a call an older manager lacks, so it may trail the types. */
+it('accepts a manager serving the API version of the types it was built against', () => {
+	expect(kind(served(types.version), MANAGER_API_VERSION)).toBe('accepted');
 });

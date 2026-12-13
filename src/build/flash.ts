@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import { BOARD_VERSION, PRODUCT } from '../config';
+import { BOARD_VERSION, OUTPUTS, PRODUCT } from '../config';
 import { log } from '../log';
 import type { ManagerLink } from '../manager/link';
 import type { Builds } from './build';
@@ -66,7 +66,7 @@ async function buildAndSend(manager: ManagerLink, builds: Builds): Promise<void>
 		return;
 	}
 
-	if (!(await api.flashHex(hex, { expect: board }))) return;
+	if (!(await api.flashHex(hex, { expect: board, name: OUTPUTS.hex }))) return;
 
 	log(`Flashed ${hex.length} characters of hex to a micro:bit ${board.version}`);
 	void vscode.window.showInformationMessage(`${PRODUCT}: flashed the project to the micro:bit.`);

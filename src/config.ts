@@ -43,7 +43,7 @@ export const OUTPUTS = { hex: 'MICROBIT.hex', map: 'MICROBIT.map', elf: 'MICROBI
  */
 export const MANAGER_EXTENSION = 'carlosperate.bbcmicrobit-manager';
 
-/** The manager API this extension was built against, as the types package versions it. */
+/** The lowest manager API this extension works with, which may trail the types it builds with. */
 export const MANAGER_API_VERSION = '0.3.1';
 
 /** The manager's debug type. */

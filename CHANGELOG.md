@@ -1,5 +1,10 @@
 # Release Notes
 
+## v0.6.3 - Unreleased
+
+- Flash lists the hex filename (`MICROBIT.hex`) in the flashing progress window
+  (via micro:bit Manager v0.7.0 or later).
+
 ## v0.6.2 - 2026/12/05
 
 - Starter project updated to also count button A presses, to some something
