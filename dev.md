@@ -9,6 +9,7 @@ npm run typecheck                # src/, src/node/ and test/ are three projects
 npm test                         # vitest, no editor needed
 npm run test:integration         # the integration tests under VS Code for the Web, headless
 npm run test:integration:desktop # the same tests under desktop VS Code
+npm run test:integration:desktop -- --oldest-vscode # on the oldest editor engines.vscode allows
 npm run chrome                   # VS Code for the Web in Chromium, extension loaded from source
 npm run serve                    # the same, served on :3000 for a browser of your own
 npm run desktop                  # desktop VS Code, isolated profile, node bundle

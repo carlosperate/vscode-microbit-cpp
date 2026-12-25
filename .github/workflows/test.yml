@@ -25,17 +25,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Use Node.js 24.x
+      # The Node inside the oldest VS Code supported.
+      - name: Use Node.js 22.17.x
         uses: actions/setup-node@v7
         with:
-          node-version: 24.x
+          node-version: 22.17.x
           cache: npm
 
       - run: npm ci
 
       # Both integration runs download an editor, about 1 GB unpacked between them, and every job
       # in the matrix would otherwise fetch its own copy.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             .vscode-test
@@ -52,5 +53,8 @@ jobs:
       - name: Integration tests, VS Code Web
         run: npm run test:integration
 
-      - name: Integration tests, desktop VS Code
+      - name: Integration tests, latest desktop VS Code
         run: ${{ matrix.xvfb }} npm run test:integration:desktop
+
+      - name: Integration tests, oldest desktop VS Code supported
+        run: ${{ matrix.xvfb }} npm run test:integration:desktop -- --oldest-vscode

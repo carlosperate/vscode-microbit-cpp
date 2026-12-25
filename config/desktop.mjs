@@ -28,11 +28,13 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
 const bench = path.join(root, 'test', 'workspace');
 const testing = process.argv.includes('--test');
-// `engines.vscode` is the floor, and its node is far older than the @types/node
-// this compiles against, so a node API newer than it compiles and then throws.
-// Only running there catches that: `--vscode-version=1.103.0`.
+// `--oldest-vscode` runs the first version `engines.vscode` allows, `--vscode-version=<version>` any
+// other. Only a run on the oldest shows a bundled package that needs a newer Node.
+const { engines } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const versionArgument = process.argv.find((argument) => argument.startsWith('--vscode-version='));
-const version = versionArgument?.slice('--vscode-version='.length);
+const version = process.argv.includes('--oldest-vscode')
+	? engines.vscode.replace('^', '')
+	: versionArgument?.slice('--vscode-version='.length);
 // Other extensions loaded from source beside this one, `--extension=<path>`, repeatable: the
 // manager this extension depends on, which VS Code refuses to activate it without.
 const alongside = process.argv

@@ -20,10 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Use Node.js 24.x
+      # The Node inside the oldest VS Code supported.
+      - name: Use Node.js 22.17.x
         uses: actions/setup-node@v7
         with:
-          node-version: 24.x
+          node-version: 22.17.x
           cache: npm
 
       - run: npm ci
