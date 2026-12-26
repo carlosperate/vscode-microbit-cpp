@@ -64,7 +64,7 @@ export function getBuildOptions(outDir = root) {
 			outfile: path.join(outDir, 'dist', 'node.js'),
 			platform: 'node',
 			// The oldest node any editor meeting `engines.vscode` runs its host on.
-			target: 'node18',
+			target: 'node22',
 			// `module` ahead of node's own default, so both bundles get the same
 			// build of a dependency.
 			mainFields: ['module', 'main'],
@@ -89,7 +89,7 @@ export function getBuildOptions(outDir = root) {
 			entryPoints: [path.join(root, 'src', 'node', 'worker-entry.ts')],
 			outfile: path.join(outDir, 'dist', 'worker.node.mjs'),
 			platform: 'node',
-			target: 'node18',
+			target: 'node22',
 			// ESM, so the packages' import.meta.url means something; worker_threads loads .mjs as a module.
 			format: 'esm',
 			external: [],

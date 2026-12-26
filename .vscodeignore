@@ -2,7 +2,10 @@
 .vscode-test/**
 .vscode-test-web/**
 .github/**
+assets/debug.png
 assets/icon.svg
+assets/screenshot.png
+assets/scroll-completions.png
 build-scripts/**
 src/**
 template/**

@@ -1,150 +1,138 @@
-# BBC micro:bit C++ VS Code Extension
+# BBC micro:bit C++ for VS Code
 
-Build C++ programs for the BBC micro:bit with
-[CODAL](https://github.com/lancaster-university/codal-microbit-v2), in VS Code
-(web and desktop) without any additional compilers or toolchains.
+![The extension in VS Code with code completions and CODAL documentation](assets/screenshot.png)
 
-The Clang compiler, LLD and the LLVM binutils have been built to WebAssembly,
-and together with Arm Toolchain for Embedded's C and C++ libraries
-and a prebuilt CODAL, this extension includes everything internally to compile
-micro:bit C++ programmes.
+Write, run and debug C++ programs for the **BBC micro:bit V2** in VS Code.
+The extension includes a compiler, debugger, and
+[CODAL](https://github.com/lancaster-university/codal-microbit-v2),
+(micro:bit's C++ abstraction layer), so no other tools or applications are
+needed.
 
-🚧 **Preview.** It builds one CODAL version, v0.3.5.
-See [the limits](#limits-of-this-preview).
+## Run your first program
 
-## How To Use This Extension
+Install this extension in VS Code on your computer or in
+[VS Code for the Web](https://vscode.dev/). On the web, use Chrome or Edge
+to connect to your board via WebUSB.
 
-1. Open a workspace that holds a `main.cpp`
-    1. Alternatively you can run the `BBC micro:bit C++: Create C++ Project`
-      command, which writes a `codal.json` and a `source/main.cpp`, the
-      layout of CODAL's own samples.
-2. Open the **BBC micro:bit C++** icon in the Activity Bar, and press
-   **Build micro:bit C++ project**.
-3. `MICROBIT.hex`, `MICROBIT.map` and `MICROBIT.elf` appear beside your sources.
-   The compiler's output is in the **BBC micro:bit C++** output channel, with
-   errors, warnings and notes in your theme's colours, and the errors and
-   warnings in your own files also appear in the **Problems** panel.
-4. Press **Flash C++ project hex** to build again and write it to a connected
-   micro:bit V2, or copy `MICROBIT.hex` onto the `MICROBIT` drive yourself.
-5. **Open serial terminal** shows what the program prints.
+1. Choose **File → Open Folder** and open an empty folder.
+2. Press **F1** and search for **Create C++ Project**. Run it to open
+   the example in `source/main.cpp`.
+3. Plug in your micro:bit with a USB cable.
+4. Click the **BBC micro:bit C++** icon on the left of VS Code, then
+   **Flash C++ project**. Choose your board if prompted.
 
-Every button is also a command, so `BBC micro:bit C++: Build C++ Project` and
-`BBC micro:bit C++: Flash C++ Project` do the same from the Command Palette, which
-opens with `Ctrl/Cmd`+`Shift`+`P` or `F1`.
+**HELLO WORLD** should scroll across the LEDs. Press button **A** once
+while the message scrolls. You'll see **1** when it finishes.
 
-## Completions
+**Try your own message.** Find this line in `main.cpp`, change the text
+between the quotes, save the file and click **Flash C++ project** again.
 
-Typing `uBit.` lists everything `uBit` has, each with its type, its parameters
-and their defaults, and the first sentence of CODAL's own documentation.
-Variables, classes and namespaces in scope complete too, and so do the CODAL
-names passed to `uBit`'s functions, such as `MICROBIT_ID_BUTTON_A` and
-`MICROBIT_BUTTON_EVT_CLICK`.
-Picking a function types its required arguments, ready to fill in.
-
-The list comes from the same compiler and settings as a build, `codal.json`
-included, so it holds what will compile. It works in your `.cpp` files and
-headers, as you type, without saving, and lists the files an `#include` can
-name.
-The first list after opening VS Code waits for the compiler to load,
-a second or so; after that each takes a few tenths of a second.
-
-## Debugging
-
-Set a breakpoint in your code, then press **Debug C++ project**, or F5.
-It builds the project without optimisation (`-O0`), flashes it a micro:bit V2
-and stops at your breakpoints.
-
-Stepping into internal CODAL code opens its source, read-only.
-
-Up to six breakpoints can be set at once, the micro:bit's own limit.
-
-`BBC micro:bit C++: Debug Build C++ Project` command makes the debug
-build without starting the debugger.
-
-`BBC micro:bit C++: Set Debug Build Optimisation...` chooses another level for
-the folder, from `-O0` to `-Oz`, and saves it in the folder's settings as
-`bbcmicrobit-cpp.build.debugOptimisation`.
-
-## The board
-
-Connecting, flashing and the serial terminal are managed by the
-[BBC micro:bit Manager](https://github.com/carlosperate/vscode-microbit-manager)
-extension, which is installed together with this one. It creates a `micro:bit`
-item in the status bar, which lists this extension's commands too.
-
-A build takes every `.cpp`, `.cc` and `.cxx` file under the workspace, and
-every header, excluding what's listed in the `bbcmicrobit-cpp.build.exclude`
-setting.
-
-## CODAL's settings: `codal.json`
-
-The `config` settings in the `codal.json` at the top of your workspace work as
-they do with CODAL's own build, for example to turn on Bluetooth:
-
-```json
-{
-    "config": {
-        "MICROBIT_BLE_ENABLED": 1
-    }
-}
+```cpp
+uBit.display.scroll("HELLO WORLD");
 ```
 
-CODAL comes already compiled with the settings a new project gets (the
-SoftDevice present, the Bluetooth stack off), so those build straight away.
-Other settings mean compiling CODAL itself again: the first build with them
-takes about 15 to 30 seconds more, with its progress in the build notification.
-The result is kept for further builds, so the next ones with the same settings
-are quick again.
+## Sidebar options
 
-A `codal.json` this extension cannot follow stops the build before anything is
-compiled, with a message saying what to change: one that is not valid JSON, a
-`target` naming another CODAL than v0.3.5 (leave `target` out, or name exactly
-the one a new project gets), `application` or `output_folder`, and
-`SOFTDEVICE_PRESENT` without `DEVICE_BLE` set to 1. A setting CODAL cannot
-compile with fails the build with CODAL's own error in the output channel.
+- **Build micro:bit C++ project**: Check your code and create `MICROBIT.hex`
+  without a board.
+- **Flash C++ project**: Build your program and run it on your micro:bit.
+- **Open serial terminal**: Read messages your program sends over USB.
+- **Debug C++ project**: Pause your program with breakpoints and inspect it.
 
-## The C++ toolchain built into this extension
+Click **Show all actions** for more commands. The
+[BBC micro:bit Manager](https://github.com/carlosperate/vscode-microbit-manager)
+extension installs automatically and handles the USB connection.
 
-On a desktop computer, you normally have to install `arm-none-eabi-gcc`, CMake,
-Ninja, and Python; then clone `microbit-v2-samples`, and use the build script.
+## Get suggestions as you type
 
-This extension carries the compiler in
-[`microbit-clang-wasm`](https://github.com/carlosperate/microbit-clang-wasm)
-and CODAL with its build recipe in
-[`microbit-clang-wasm-codal`](https://github.com/carlosperate/microbit-clang-wasm-codal),
-currently using CODAL v0.3.5.
-The recipe is captured from CODAL's own CMake build with the Clang toolchain,
-so the flags are the ones that build uses, and CODAL compiled here with your
-settings matches what CODAL's own build makes of them.
+Type `uBit.display.` to see the available functions. Highlight `scroll`
+and press **Ctrl+Space** while the list is open to show its documentation.
+Press **Tab** to fill in the call.
 
-## Limits of this preview
+<img src="assets/scroll-completions.png" width="800" alt="VS Code showing scroll suggestions on the left and the selected function’s documentation on the right">
 
-- **One CODAL version**, v0.3.5. Your `codal.json` settings work, but its
-  `target` cannot choose another CODAL.
-- **CODAL compiled for your settings is not saved**: closing VS Code, or
-  reloading the page on the web, means the next build compiles it again.
-- **micro:bit V2 only.** CODAL builds for the V2's processor, so flashing
-  refuses a V1 rather than writing an image it cannot run.
-- **Errors show after a build**, not as you type.
-- **No parameter hints** while typing a call's arguments yet; the completion
-  list shows every parameter before you pick a function.
-- **A line left unfinished above the cursor**, such as a lone `uBit.` with no
-  `;`, stops completions below it until it is finished: C++ reads it as
-  continuing onto the next line.
-- **CODAL's warnings are only in the output channel.** Its headers raise about
-  45 warnings while compiling each of your files; the output channel shows
-  them with everything else the compiler printed and each file's full command,
-  but the Problems panel marks only your own files. When CODAL itself is
-  compiled for your settings, its files are listed one line each, without
-  their warnings.
-- **Memory.** The compiler needs a bit less than 1 GB of RAM when it compiles,
-  and keeps about half of that warm, so that later builds start and complete
-  faster.
-  On web close/reload the window to free up the memory back, and on desktop
-   you can close/reopen the window.
+## Debug the example
+
+1. In the example, click to the left of the line number next to
+   `presses = presses + 1;`. The red dot is a **breakpoint**, it tells
+   the debugger where to pause.
+2. Click **Debug C++ project** or press **F5**.
+3. Press **A** on the micro:bit and wait for the message to finish scrolling.
+4. When the program pauses, find `presses` in **Variables**. Click
+   **Step Over** to run that line and watch the number go up.
+5. Press **F5** to continue.
+
+<img src="assets/debug.png" width="800" alt="VS Code paused at the button A check on line 12, with presses at 0 and a breakpoint on line 13">
+
+## Troubleshooting
+
+- **Build failed?**
+  - Open **View → Problems** and click the first error to go to the line
+    in your code. Errors appear after you build.
+- **Need more build details?**
+  - Open **View → Output** and choose **BBC micro:bit C++** from the list.
+    This also shows errors and warnings from CODAL.
+- **Can't connect?**
+  - Check that your USB cable carries data, not just power.
+    You can also build the project and manually copy `MICROBIT.hex` to the
+    `MICROBIT` USB drive.
+- **Suggestions stopped appearing?**
+  - Check the line above for an unfinished expression, or other errors like a
+    missing `;`.
+
+## Project options
+
+<details>
+<summary>Choose which files to build</summary>
+
+The extension builds all `.cpp`, `.cc` and `.cxx` files in your project
+folder and its subfolders. To skip files or folders, open **Settings**
+and search for `bbcmicrobit-cpp.build.exclude`.
+
+Each build also creates `MICROBIT.elf` for debugging and `MICROBIT.map`
+for inspecting memory use. Only `MICROBIT.hex` goes on the board.
+
+</details>
+
+<br>
+
+<details>
+<summary>Enable Bluetooth or change CODAL settings</summary>
+
+Open `codal.json` in your project folder. To enable Bluetooth, find
+`MICROBIT_BLE_ENABLED` under `config` and change its value from `0` to `1`.
+
+The first build after changing these settings can take an extra 15 to 30
+seconds while the extension rebuilds CODAL. It reuses that build until you
+close or reload the VS Code window.
+
+</details>
+
+<br>
+
+<details>
+<summary>Change how the debugger builds your program</summary>
+
+Debug builds turn optimisation off (`-O0`) so you can follow your code
+line by line. Press **F1** and search for either command.
+
+- **BBC micro:bit C++: Set Debug Build Optimisation...** saves your choice
+  for this folder.
+- **BBC micro:bit C++: Debug Build C++ Project** creates a debug build
+  without starting the debugger.
+
+</details>
+
+## Current limitation
+
+- Only **micro:bit V2** and **CODAL v0.3.5** are supported.
+- The board supports up to five breakpoints at a time (six in total, but
+  stepping through code uses a breakpoint).
+- The compiler can use nearly 1 GB of memory. Closing or reloading the
+  VS Code window frees it.
 
 ## Licence
 
-This extension is MIT, see [LICENSE](LICENSE). The compiler, its libraries and
-CODAL carry their own licences, and every notice ships inside the extension:
-see [LICENSES.md](LICENSES.md).
+Extension under the [MIT licence](LICENSE).
+See [LICENSES.md](LICENSES.md) for the licences of the compiler,
+its libraries and CODAL.
